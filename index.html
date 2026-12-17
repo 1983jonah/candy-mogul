@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy Mogul — Schoolyard Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff9f0; --panel:#ffffff; --panel2:#fff3e6; --line:#f2dcc8;
+    --text:#2a1b3d; --dim:#7b6b8d; --pink:#ff4d8d; --cyan:#29a9ff;
+    --amber:#ffb800; --mint:#00c48c; --red:#ff5a5f; --purple:#8c54ff;
+    --display:"Fredoka", "Nunito", system-ui, sans-serif;
+    --sans:"Nunito", system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 500px at 90% -5%, #ffe0ef 0%, transparent 60%),
+      radial-gradient(800px 500px at -5% 105%, #d9f5ff 0%, transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text); font-family:var(--sans); font-size:15px;
+  }
+  button{font:inherit;color:inherit}
+  .hidden{display:none!important}
+  .mono{font-family:var(--display);font-weight:700}
+  .up{color:#009e70} .down{color:#e03e45} .dim{color:var(--dim)}
+
+  /* ---------- buttons & tags ---------- */
+  .btn{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:800;
+    transition:transform .08s,border-color .15s,background .15s,box-shadow .15s}
+  .btn:hover:not(:disabled){border-color:var(--cyan);box-shadow:0 4px 12px rgba(41,169,255,.2)}
+  .btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn:focus-visible,.spot:focus-visible,.pill:focus-visible,.chip:focus-visible,.icon-btn:focus-visible,.tab-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .btn.pink{background:linear-gradient(180deg,#ff6aa2,#ff4d8d);border-color:#ff357d;color:#fff}
+  .btn.pink:hover:not(:disabled){box-shadow:0 6px 16px rgba(255,77,141,.35)}
+  .btn.cyan{background:linear-gradient(180deg,#52bcff,#29a9ff);border-color:#1595eb;color:#fff}
+  .btn.amber{background:linear-gradient(180deg,#ffd147,#ffb800);border-color:#e6a200;color:#3d2600}
+  .btn.purple{background:linear-gradient(180deg,#a374ff,#8c54ff);border-color:#743be6;color:#fff}
+  .btn.mint{background:linear-gradient(180deg,#2adba8,#00c48c);border-color:#00a878;color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:5px 11px;font-size:13px;border-radius:10px}
+  .chip{background:#fff;border:2px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;color:var(--dim);cursor:pointer}
+  .chip:hover{color:var(--text);border-color:var(--pink)}
+  .icon-btn{background:var(--panel);border:2px solid var(--line);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;font-size:18px}
+  .icon-btn:hover{border-color:var(--pink)}
+  .tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;border:1.5px solid var(--line);background:#fff;white-space:nowrap}
+  .tag.cheap{color:#009e70;border-color:#9ae6ce;background:#ebfff8}
+  .tag.high{color:#b87400;border-color:#ffe08a;background:#fff9e6}
+  .tag.ops{color:var(--purple);border-color:#d4bfff;background:#f5f0ff}
+  .tag.ops-bad{color:#d9383e;border-color:#ffc2c4;background:#fff0f0}
+  .tag.risk-Low{color:#0088cc;border-color:#bce4ff;background:#eef8ff}
+  .tag.risk-Med{color:var(--dim)}
+  .tag.risk-High{color:#d9383e;border-color:#ffc2c4;background:#fff0f0}
+
+  /* ---------- start screen ---------- */
+  #start{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .title-card{max-width:680px;width:100%;text-align:center}
+  .logo{margin:0 0 4px;font-family:var(--display);font-weight:700;line-height:.92;font-size:clamp(54px,11vw,108px);letter-spacing:.02em;display:flex;flex-direction:column;align-items:center}
+  .logo span:first-child{color:var(--pink);text-shadow:0 5px 0 #ffc2d9}
+  .logo span:last-child{color:var(--cyan);text-shadow:0 5px 0 #bae4ff}
+  .tagline{font-family:var(--display);font-size:20px;color:var(--purple);letter-spacing:.12em;margin:8px 0 22px}
+  .setup{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:22px;text-align:left;box-shadow:0 14px 36px rgba(42,27,61,.08)}
+  .setup h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+  .pill{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;text-align:left}
+  .pill b{display:block;font-family:var(--display);font-size:16px}
+  .pill small{color:var(--dim);font-size:12px;line-height:1.35;display:block;margin-top:2px}
+  .pill[aria-pressed="true"]{border-color:var(--pink);background:#fff0f6;box-shadow:0 0 0 2px rgba(255,77,141,.2)}
+  .start-go{width:100%;font-size:18px;padding:12px;font-family:var(--display)}
+  .continue{width:100%;margin-bottom:18px;padding:12px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+  .continue small{font-weight:700;color:#e6f7ff}
+  .credits{color:var(--dim);font-size:13px;margin-top:14px;line-height:1.6}
+  .scores{margin-top:16px;font-size:13px;color:var(--dim)}
+  .score-tabs{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .tab-group{display:flex;gap:4px}
+  .tab-btn{background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:800;color:var(--dim);cursor:pointer}
+  .tab-btn[aria-selected="true"]{border-color:var(--cyan);color:#007acc;background:#e8f6ff}
+  .scores ol{margin:6px 0 0;padding-left:20px}
+  .scores li span{color:var(--pink);font-family:var(--display);font-size:16px;font-weight:700}
+
+  /* ---------- game layout ---------- */
+  #game{max-width:1240px;margin:0 auto;padding:18px;display:grid;gap:16px;
+    grid-template-columns:1.6fr 1fr;grid-template-areas:"top top" "market side" "map side";grid-template-rows:auto auto 1fr;align-items:start}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(42,27,61,.05)}
+  .panel h2{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .panel h2 .aside{letter-spacing:0;text-transform:none;font-weight:700}
+  .top{grid-area:top;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .brand{font-family:var(--display);font-size:28px;font-weight:700;color:var(--pink);line-height:1}
+  .loc{flex:1;min-width:170px}
+  .loc small{color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-size:11px;font-weight:800}
+  .loc div{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.15;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .gauge{min-width:140px}
+  .gauge .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800;color:var(--dim);margin-bottom:6px;gap:8px}
+  .gauge .row b{color:var(--text);font-family:var(--display);font-size:19px}
+  .bar{height:10px;background:var(--panel2);border:1.5px solid var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .45s ease}
+  .bar.days i{background:linear-gradient(90deg,var(--cyan),var(--pink))}
+  .bar.stars i{background:linear-gradient(90deg,#ff5a5f,#ffb800 50%,#00c48c)}
+  .bar.pack i{background:var(--amber)}
+  .bar.buzz i{background:linear-gradient(90deg,#ffd147,#ff8a3d 50%,#ff4d8d)}
+  .bar.rep i{background:linear-gradient(90deg,var(--purple),var(--pink))}
+  .buzz-hot b{color:var(--red)!important}
+  .top-actions{display:flex;gap:8px}
+
+  .final-banner{background:linear-gradient(90deg,#fff0f6,#fff9e0);border:2px solid var(--amber);
+    border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .final-banner b{color:#c26a00}
+  .final-banner span{font-size:13.5px}
+
+  .market{grid-area:market}
+  .mhead,.mrow{display:grid;grid-template-columns:minmax(130px,1.25fr) 84px minmax(125px,1.2fr) minmax(85px,.8fr) 122px;gap:12px;align-items:center}
+  .mhead{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:800;padding:0 8px 8px}
+  .mrow{padding:10px 8px;border-top:1.5px solid var(--line);border-radius:10px;transition:background .3s}
+  .mrow.spike{background:#fff8dc}
+  .num{text-align:right}
+  .candy{display:flex;align-items:center;gap:8px;font-weight:800;flex-wrap:wrap}
+  .c-ico{font-size:20px;line-height:1}
+  .pricebox{text-align:right;line-height:1.1}
+  .price{font-family:var(--display);font-size:21px;font-weight:700}
+  .sub{font-size:11.5px;font-weight:800;display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:2px}
+  .deal{font-size:10.5px;padding:1px 7px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+  .deal.cheap{background:#e6fff6;color:#009e70}
+  .deal.pricey{background:#fff4d6;color:#b87400}
+  .spark{width:84px;height:26px;display:block}
+  .own{font-family:var(--display);font-size:20px;font-weight:700;line-height:1}
+  .own small{display:block;font-family:var(--sans);font-size:10.5px;font-weight:700;color:var(--dim);margin-top:2px;line-height:1.25}
+  .acts{display:flex;gap:6px;justify-content:flex-end}
+
+  .side{grid-area:side;display:flex;flex-direction:column;gap:16px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+  .stat small{display:block;color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+  .stat b{font-family:var(--display);font-size:23px;font-weight:700;line-height:1.15;display:block;overflow:hidden;text-overflow:ellipsis}
+  .stat .port{display:block;font-size:11.5px;color:#0088cc;font-weight:700;margin-top:2px}
+  .stat.debt b{color:var(--red)} .stat.wallet b{color:#009e70} .stat.bank b{color:#0088cc}
+  .stat.net{grid-column:span 2}
+  .meter{margin-top:12px}
+  .meter .row{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--dim);margin-bottom:5px}
+  .meter .row b{color:var(--text);font-family:var(--display);font-size:17px}
+  .loadout{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .loadout .tag{font-size:12px;padding:3px 9px;color:var(--text)}
+  .services{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .services .btn{padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+  .services .ico{font-size:20px;line-height:1}
+  .hint{font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.45;font-weight:600}
+
+  .news{min-height:150px;max-height:270px;overflow:auto}
+  .news ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:6px}
+  .news li{font-size:13px;line-height:1.4;padding:7px 10px;border-left:4px solid var(--line);background:var(--panel2);border-radius:0 10px 10px 0;animation:slide .35s ease;font-weight:600}
+  .news li em{font-style:normal;color:var(--dim);font-family:var(--display);font-size:14px;margin-right:6px}
+  .news li.good{border-color:var(--mint)} .news li.bad{border-color:var(--red)} .news li.info{border-color:var(--amber)} .news li.ops{border-color:var(--purple)}
+  @keyframes slide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+  /* ---------- neighborhood route map ---------- */
+  .map{grid-area:map}
+  .map-wrap{position:relative}
+  .map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .city{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .spot{position:relative;text-align:left;padding:12px 13px;border-radius:16px;cursor:pointer;background:rgba(255,255,255,.94);
+    border:2px solid var(--line);min-height:106px;display:flex;flex-direction:column;gap:5px;transition:border-color .15s,transform .1s,box-shadow .15s}
+  .spot:hover:not(.here){border-color:var(--pink);box-shadow:0 6px 16px rgba(255,77,141,.18)}
+  .spot:active:not(.here){transform:scale(.98)}
+  .spot b{font-size:15px;padding-right:18px;font-family:var(--display);display:flex;align-items:center;gap:5px}
+  .spot kbd{position:absolute;top:9px;right:11px;font-family:var(--display);font-size:15px;color:var(--dim)}
+  .spot .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+  .spot.here{border-color:var(--cyan);background:#f2faff;box-shadow:0 0 0 2px rgba(41,169,255,.22);cursor:default}
+  .spot .here-label{font-size:11px;color:#0088cc;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  .map-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .map-foot .hint{margin:0}
+
+  @media (max-width:980px){
+    #game{grid-template-columns:1fr;grid-template-areas:"top" "market" "map" "side"}
+  }
+  @media (max-width:700px){
+    #game{padding:10px;gap:12px}
+    .panel{padding:13px}
+    .top{gap:12px}
+    .brand{display:none}
+    .gauge{min-width:0;flex:1 1 40%}
+    .mhead{display:none}
+    .mrow{grid-template-columns:1fr auto;grid-template-areas:"name price" "own acts";row-gap:8px}
+    .mrow .c-name{grid-area:name} .mrow .c-price{grid-area:price} .mrow .c-own{grid-area:own;text-align:left}
+    .mrow .c-acts{grid-area:acts} .mrow .c-spark{display:none}
+    .city{grid-template-columns:repeat(2,1fr)}
+    .map-svg{display:none}
+    .spot kbd{display:none}
+    .services{grid-template-columns:repeat(3,1fr)}
+    .dialog{padding:18px}
+  }
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(42,27,61,.45);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;z-index:50;opacity:0;pointer-events:none;transition:opacity .15s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .dialog{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(42,27,61,.22);transform:translateY(10px) scale(.98);transition:transform .18s}
+  .dialog.wide{width:min(780px,100%)}
+  .overlay.show .dialog{transform:none}
+  .dialog.danger{border-color:var(--red)}
+  .dialog.good{border-color:var(--mint)} .dialog.info{border-color:var(--amber)} .dialog.ops{border-color:var(--purple)}
+  .dialog h3{margin:0 0 10px;font-family:var(--display);font-size:22px}
+  .dialog .body{color:#493860;line-height:1.5;font-weight:600}
+  .dialog .body .big{font-family:var(--display);font-size:28px;color:var(--text);line-height:1.15;font-weight:700}
+  .dialog .buttons{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+  .shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  .flash{animation:flash .6s}
+  @keyframes flash{0%{background-color:rgba(255,90,95,.25)}100%{background-color:transparent}}
+  .amount{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .amount input[type=number]{width:110px;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;font-family:var(--display);font-size:20px;font-weight:700}
+  .amount input[type=range]{flex:1;min-width:140px;accent-color:var(--pink)}
+  .total{margin-top:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 18px}
+  .total b{color:var(--text);font-family:var(--display);font-size:20px}
+  .svc-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1.5px solid var(--line)}
+  .svc-row:first-child{border-top:0}
+  .svc-row input{width:120px;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--text);padding:6px 8px;font-family:var(--display);font-size:18px;font-weight:700}
+  .svc-row small{color:var(--dim);display:block}
+  .svc-info{display:flex;gap:18px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+  .svc-info div{font-size:11.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+  .svc-info b{display:block;font-family:var(--display);font-size:22px;color:var(--text);letter-spacing:0}
+  .err{color:var(--red);font-size:13px;min-height:18px;margin-top:6px;font-weight:800}
+  .stash-tbl{width:100%;border-collapse:collapse}
+  .stash-tbl th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:left;font-weight:800;padding:0 4px 6px}
+  .stash-tbl td{padding:6px 4px;border-top:1.5px solid var(--line)}
+  .stash-tbl input{width:64px;background:var(--panel2);border:2px solid var(--line);border-radius:8px;color:var(--text);padding:4px 6px;font-family:var(--display);font-size:16px;font-weight:700}
+  .rank{font-family:var(--display);font-size:32px;color:var(--pink);line-height:1.1;font-weight:700}
+  .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:10px}
+  .item{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .item.locked{opacity:.55}
+  .item .ihead{display:flex;gap:10px;align-items:center}
+  .item .ico{font-size:24px}
+  .item b{font-size:14.5px}
+  .item p{margin:0;font-size:12.5px;color:var(--dim);line-height:1.4;flex:1}
+  .item .ifoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .item .iprice{font-family:var(--display);font-size:19px;font-weight:700}
+  .ops-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .ops-controls label{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin-bottom:4px}
+  .ops-controls select{width:100%;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--text);padding:8px;font:inherit;font-weight:700}
+  .ops-active{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .endstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .endstats div{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+  .endstats b{display:block;font-family:var(--display);font-size:20px;color:var(--text);letter-spacing:0}
+  .chart-wrap{margin-top:12px;background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:10px}
+  .chart-wrap small{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin-bottom:4px}
+  @media (max-width:520px){.endstats{grid-template-columns:repeat(2,1fr)} .ops-controls{grid-template-columns:1fr} .svc-row{grid-template-columns:1fr auto auto}.svc-row>div:first-child{grid-column:1/-1}}
+
+  /* travel + toasts */
+  .travel{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(255,249,240,.9);opacity:0;pointer-events:none;transition:opacity .15s}
+  .travel.show{opacity:1;pointer-events:auto}
+  .travel .card{text-align:center;width:min(420px,90vw)}
+  .travel .ride{font-size:48px;animation:ride .8s ease-in-out}
+  .travel .dest{font-family:var(--display);font-size:36px;font-weight:700;color:var(--pink);margin:6px 0 14px}
+  .travel .bar i{background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .7s linear}
+  @keyframes ride{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+  .toasts{position:fixed;top:16px;right:16px;z-index:70;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .toast{background:var(--panel);border:2px solid var(--line);border-left:5px solid var(--cyan);border-radius:14px;padding:9px 14px;font-weight:800;font-size:14px;box-shadow:0 10px 24px rgba(42,27,61,.14);animation:toastIn .25s ease,toastOut .4s ease 2.1s forwards}
+  .toast.good{border-left-color:var(--mint)} .toast.bad{border-left-color:var(--red)} .toast.info{border-left-color:var(--amber)} .toast.ops{border-left-color:var(--purple)}
+  .toast .mono{font-size:18px;margin-left:4px}
+  @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= START SCREEN ================= -->
+<section id="start">
+  <div class="title-card">
+    <h1 class="logo" aria-label="Candy Mogul"><span>CANDY</span><span>MOGUL</span></h1>
+    <div class="tagline">SCHOOLYARD MARKET</div>
+    <div class="setup">
+      <button class="btn cyan continue hidden" id="continueBtn"></button>
+      <h3>Difficulty: Big Sibling IOU</h3>
+      <div class="pills" id="diffPills">
+        <button class="pill" data-v="6000" aria-pressed="true"><b>Easy</b><small>$60.00 IOU · 4% chore fee<br>5% piggy bank · 0.85× monitors</small></button>
+        <button class="pill" data-v="8000" aria-pressed="false"><b>Normal</b><small>$80.00 IOU · 6% chore fee<br>4% piggy bank · 1.0× monitors</small></button>
+        <button class="pill" data-v="10000" aria-pressed="false"><b>Hard</b><small>$100.00 IOU · 9% chore fee<br>3% piggy bank · 1.25× monitors</small></button>
+      </div>
+      <h3>Game length</h3>
+      <div class="pills" id="dayPills">
+        <button class="pill" data-v="15" aria-pressed="true"><b>15 days</b><small>Recess Sprint</small></button>
+        <button class="pill" data-v="30" aria-pressed="false"><b>30 days</b><small>Full Month</small></button>
+        <button class="pill" data-v="45" aria-pressed="false"><b>45 days</b><small>Summer Empire</small></button>
+      </div>
+      <button class="btn pink start-go" id="startBtn">Start trading candy!</button>
+      <div class="scores" id="scores"></div>
+    </div>
+    <div class="credits">
+      Start with $25.00 allowance and pay back your big sibling for that dream bike!
+      Trade sweets across School, The Mall, Playground, Arcade, and Little League Park.
+      Keep <b style="color:var(--pink)">Monitor Buzz</b> low, build <b style="color:var(--purple)">Popularity</b>, and spark <b style="color:var(--purple)">Candy Hype</b>!
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<main id="game" class="hidden">
+  <header class="panel top">
+    <div class="brand">🍬 CANDY MOGUL</div>
+    <div class="loc"><small>Hangout spot</small><div id="locName">Home Street</div></div>
+    <div class="gauge">
+      <div class="row"><span>Day</span><b id="dayText">1 / 15</b></div>
+      <div class="bar days"><i id="dayBar"></i></div>
+    </div>
+    <div class="gauge" id="buzzGauge" title="">
+      <div class="row"><span>📢 Monitor Buzz</span><b id="buzzText">0</b></div>
+      <div class="bar buzz"><i id="buzzBar"></i></div>
+    </div>
+    <div class="gauge" id="repGauge" title="">
+      <div class="row"><span id="repName">New Kid</span><b id="repText">0</b></div>
+      <div class="bar rep"><i id="repBar"></i></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="muteBtn" aria-label="Toggle sound" title="Sound (M)">🔊</button>
+      <button class="icon-btn" id="quitBtn" aria-label="Save and quit to title" title="Save &amp; quit">⏏</button>
+    </div>
+  </header>
+
+  <section class="panel market">
+    <h2><span>Candy prices</span><span class="aside" id="packText"></span></h2>
+    <div class="final-banner hidden" id="finalBanner">
+      <span><b>LAST DAY!</b> Trade your candy &amp; stash box treats and pay off your IOU—leftover candy melts!</span>
+      <button class="btn sm pink" id="finishRunBtn">🏁 Finish Run</button>
+    </div>
+    <div class="mhead"><span>Treat</span><span class="c-spark">Trend</span><span class="num">Price</span><span class="num">Pack / Box</span><span></span></div>
+    <div id="marketBody"></div>
+  </section>
+
+  <section class="panel map">
+    <h2><span>Neighborhood Map · Ride (takes a day)</span><span class="aside">keys 1–6</span></h2>
+    <div class="map-wrap">
+      <svg class="map-svg" viewBox="0 0 600 230" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 100 56 L 300 56 L 500 56 L 500 174 L 300 174 L 100 174 Z" fill="none" stroke="#ff4d8d" stroke-width="4" stroke-dasharray="10 7" stroke-opacity=".35"/>
+        <path d="M 100 56 L 300 174 M 300 56 L 300 174 M 500 56 L 100 174" fill="none" stroke="#29a9ff" stroke-width="3" stroke-dasharray="6 6" stroke-opacity=".35"/>
+      </svg>
+      <div class="city" id="city"></div>
+    </div>
+    <div class="map-foot">
+      <div class="hint" id="riskHint"></div>
+      <button class="btn amber sm" id="chillBtn" title="L">📚 Chill &amp; do homework (1 day, −25 buzz)</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>Your Backpack <span class="aside" id="diffBadge"></span></h2>
+      <div class="stats">
+        <div class="stat wallet"><small>Allowance</small><b id="sWallet">$25.00</b></div>
+        <div class="stat bank"><small id="bankLabel">Piggy Bank · 5%/day</small><b id="sBank">$0.00</b></div>
+        <div class="stat debt"><small id="debtLabel">Big Sibling IOU · 4%/day</small><b id="sDebt">$60.00</b></div>
+        <div class="stat"><small>Distract Skill</small><b id="sDistract">0</b></div>
+        <div class="stat net"><small>Net worth (cash + piggy bank − IOU)</small><b id="sNet">−$35.00</b><span class="port" id="sPort"></span></div>
+      </div>
+      <div class="meter">
+        <div class="row"><span>Gold Stars (Hall Passes)</span><b id="starText">5 / 5 ⭐</b></div>
+        <div class="bar stars"><i id="starBar"></i></div>
+      </div>
+      <div class="meter">
+        <div class="row"><span>Backpack space</span><b id="packMeter">0 / 40</b></div>
+        <div class="bar pack"><i id="packBar"></i></div>
+      </div>
+      <div class="loadout" id="loadout"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Hangout Actions</h2>
+      <div class="services">
+        <button class="btn" id="btnGear" title="G"><span class="ico">🛒</span>Gear</button>
+        <button class="btn" id="btnHype" title="O"><span class="ico">📣</span>Hype</button>
+        <button class="btn" id="btnIOU"><span class="ico">🚲</span>IOU</button>
+        <button class="btn" id="btnBank"><span class="ico">🐷</span>Bank</button>
+        <button class="btn" id="btnStash"><span class="ico">🧰</span>Stash</button>
+      </div>
+      <div class="hint" id="svcHint"></div>
+    </section>
+
+    <section class="panel news">
+      <h2>Schoolyard Bulletin</h2>
+      <ul id="news"></ul>
+    </section>
+  </aside>
+</main>
+
+<!-- ================= OVERLAYS ================= -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="dialog" id="dialog">
+    <h3 id="mTitle"></h3>
+    <div class="body" id="mBody"></div>
+    <div class="buttons" id="mButtons"></div>
+  </div>
+</div>
+<div class="travel" id="travel" aria-live="polite">
+  <div class="card"><div class="ride" id="travelIcon">👟</div><div class="dest" id="travelDest"></div><div class="bar"><i id="travelBar"></i></div></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   DATA (all money values stored as integer cents)
+   ===================================================================== */
+const CANDIES = [
+  { id:'truffles',  icon:'👑', name:'Golden Truffles', short:'Truffles',  min:3000, max:6500 },
+  { id:'fizzpops',  icon:'🥤', name:'Fizz Pops',       short:'Fizz Pops', min:1200, max:2800 },
+  { id:'chocobars', icon:'🍫', name:'Choco Bars',      short:'Choco',     min:500,  max:1200 },
+  { id:'lollipops', icon:'🍭', name:'Mega Lollipops',  short:'Lollipops', min:200,  max:550  },
+  { id:'sourworms', icon:'🪱', name:'Sour Worms',      short:'Worms',     min:75,   max:250  },
+  { id:'bubblegum', icon:'🍬', name:'Bubblegum',       short:'Gum',       min:25,   max:100  },
+];
+const candyById = id => CANDIES.find(c => c.id === id);
+
+const DIFFS = {
+  6000:  { name:'Easy',   debt:6000,  debtRate:0.04, bankRate:0.05, bankCap:20000, copMult:0.85 },
+  8000:  { name:'Normal', debt:8000,  debtRate:0.06, bankRate:0.04, bankCap:12000, copMult:1.00 },
+  10000: { name:'Hard',   debt:10000, debtRate:0.09, bankRate:0.03, bankCap:6000,  copMult:1.25 },
+};
+const diffCfg = () => DIFFS[S?.startDebt] || DIFFS[6000];
+
+const LOCS = [
+  { name:'Home Street',        risk:0.60, mods:{ bubblegum:0.85 },                    note:'Home base! Piggy Bank, Big Sibling IOU & Stash Box.' },
+  { name:'School Hallway',     risk:1.50, mods:{ sourworms:1.30, chocobars:1.25 },    note:'Busy lockers & hungry students. Watch for Hall Monitors!' },
+  { name:'The Mall',           risk:1.00, mods:{ truffles:1.30, fizzpops:1.25, lollipops:0.75 }, note:'Food court shoppers pay top dollar for fancy sweets.' },
+  { name:'Playground',         risk:0.75, mods:{ bubblegum:0.75, sourworms:0.70, lollipops:1.30 }, note:'Recess bargain corner! Lollipops fly off the swings.' },
+  { name:'Arcade',             risk:1.00, mods:{ fizzpops:1.25, chocobars:0.75 },     note:'Gamers crave cold Fizz Pops!' },
+  { name:'Little League Park', risk:0.85, mods:{ truffles:0.75, fizzpops:0.75 },      note:'Snack stand wholesale deals near the bleachers.' },
+];
+const locByName = n => LOCS.find(l => l.name === n);
+const riskLabel = r => r < 0.8 ? 'Low' : r < 1.15 ? 'Med' : 'High';
+
+const MARKET_EVENTS = [
+  [28, 'truffles',  2.0,  'School Talent Show tonight! Everyone wants Golden Truffles!'],
+  [35, 'truffles',  3.0,  'Fancy party at The Mall! Truffle prices are soaring!'],
+  [25, 'fizzpops',  2.0,  'Hot sunny afternoon! Thirsty kids are buying up Fizz Pops!'],
+  [25, 'chocobars', 2.0,  'Movie night hype! Choco Bars are selling fast!'],
+  [22, 'lollipops', 0.35, 'Candy Factory coupon day! Mega Lollipops are super cheap!'],
+  [25, 'sourworms', 0.35, 'Giant tub of Sour Worms on clearance!'],
+  [20, 'bubblegum', 0.35, 'Bubblegum blowing contest! Gum is practically free!'],
+  [25, 'chocobars', 0.40, 'Fundraiser surplus! Choco Bars are on super sale!'],
+  [30, 'fizzpops',  0.40, 'Soda machine glitch! Fizz Pops are extra cheap today!'],
+];
+
+const REP_LEVELS = [[0,'New Kid'],[40,'Lunchbox Trader'],[120,'Recess Star'],[300,'Hallway Legend'],[700,'Candy Captain'],[1500,'Candy Mogul']];
+const RIDES = {
+  feet:       { label:'Sneakers',         icon:'👟', mon:1,    dash:0    },
+  skateboard: { label:'Skateboard',       icon:'🛹', mon:0.8,  dash:0.08 },
+  bmx:        { label:'BMX Bike',         icon:'🚲', mon:0.6,  dash:0.16 },
+  scooter:    { label:'Electric Scooter', icon:'🛴', mon:0.45, dash:0.22 },
+};
+const RANKS = [
+  [30, 'Playground Rookie 🍬'],
+  [50, 'Snack Stand Boss 🍭'],
+  [75, 'Recess Superstar ⭐'],
+  [99, 'Grand Candy Captain 👑'],
+  [100,'LEGENDARY CANDY MOGUL 🏆'],
+];
+const TREAT_LEVEL = 2; // Recess Star
+
+const GEAR = [
+  { id:'yoyo',       icon:'🪀', name:'Cool Yo-Yo',         lvl:0, desc:'+1 Distract skill to dazzle Hall Monitors.',
+    price:() => 500,   max:() => S.gear.yoyo >= 2 ? 'Max 2' : null, owned:() => S.gear.yoyo ? `${S.gear.yoyo}/2` : '', buy:() => S.gear.yoyo++ },
+  { id:'pass',       icon:'🌟', name:'Extra Credit Pass',  lvl:0, desc:'Restores +2 Gold Stars right away.',
+    price:() => 800,   max:() => S.stars >= 5 ? 'Full Stars' : null, owned:() => '', buy:() => S.stars = Math.min(5, S.stars + 2) },
+  { id:'lunchbox',   icon:'🍱', name:'Extra Lunchbox',     lvl:0, desc:'+15 backpack slots. Price rises each time.',
+    price:() => Math.round(400 * 1.5 ** S.gear.lunchbox), max:() => S.gear.lunchbox >= 6 ? 'Max 6' : null, owned:() => S.gear.lunchbox ? `${S.gear.lunchbox}/6` : '', buy:() => { S.gear.lunchbox++; S.pack += 15; } },
+  { id:'cap',        icon:'🧢', name:'Sneaky Cap',         lvl:1, desc:'Blocks half of all Hall Monitor warning slips.',
+    price:() => 2500,  max:() => S.gear.cap ? 'Owned' : null, owned:() => '', buy:() => S.gear.cap = true },
+  { id:'skateboard', icon:'🛹', name:'Skateboard',         lvl:1, desc:'20% fewer monitors & easier dashes.',
+    price:() => 1800,  max:() => S.gear.ride !== 'feet' ? (S.gear.ride === 'skateboard' ? 'Owned' : 'Have better') : null, owned:() => '', buy:() => S.gear.ride = 'skateboard' },
+  { id:'magickit',   icon:'🎩', name:'Magic Kit',          lvl:2, desc:'+2 Distract skill. Awesome trick!',
+    price:() => 4000,  max:() => S.gear.magickit ? 'Owned' : null, owned:() => '', buy:() => S.gear.magickit = true },
+  { id:'scout',      icon:'📣', name:'Best Friend Scout',  lvl:2, desc:'Unlocks instant Buzz cooldown & tips in Hype.',
+    price:() => 12000, max:() => S.gear.scout ? 'Owned' : null, owned:() => '', buy:() => S.gear.scout = true },
+  { id:'megapack',   icon:'🎒', name:'Mega Rolling Pack',  lvl:3, desc:'+45 backpack slots.',
+    price:() => 6000,  max:() => S.gear.megapack ? 'Owned' : null, owned:() => '', buy:() => { S.gear.megapack = true; S.pack += 45; } },
+  { id:'bmx',        icon:'🚲', name:'BMX Bike',           lvl:3, desc:'40% fewer monitors & never drop candy when dashing.',
+    price:() => 18000, max:() => (S.gear.ride === 'bmx' || S.gear.ride === 'scooter') ? (S.gear.ride === 'scooter' ? 'Have better' : 'Owned') : null, owned:() => '', buy:() => S.gear.ride = 'bmx' },
+  { id:'treehouse',  icon:'🌳', name:'Treehouse Stash',    lvl:4, desc:'Open your Stash Box from every hangout spot!',
+    price:() => 30000, max:() => S.gear.treehouse ? 'Owned' : null, owned:() => '', buy:() => S.gear.treehouse = true },
+  { id:'scooter',    icon:'🛴', name:'Electric Scooter',   lvl:4, desc:'55% fewer monitors, +25 pack space, never drop candy.',
+    price:() => 50000, max:() => S.gear.ride === 'scooter' ? 'Owned' : null, owned:() => '', buy:() => { S.gear.ride = 'scooter'; S.pack += 25; } },
+];
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const chance = n => rand(1, n) === 1;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const money = c => (c < 0 ? '−$' : '$') + (Math.abs(Math.round(c)) / 100).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = rand(0, i); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const SAVE_KEY = 'candymogul.save.v1', SCORE_KEY = 'candymogul.scores', MUTE_KEY = 'candymogul.muted';
+let S = null;
+let busy = false;
+let activeModalDismiss = null;
+let scoreTab = 15;
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const zero = () => Object.fromEntries(CANDIES.map(c => [c.id, 0]));
+
+function newGame(debt, daysEnd) {
+  S = {
+    v:1, money:2500, bank:0, debt, startDebt:debt, stars:5, pack:40, day:0, daysEnd,
+    inv:zero(), stash:zero(), cost:zero(), boughtToday:zero(),
+    dailyVol:{ buy:zero(), sell:zero() }, volImpact:{},
+    loc:'Home Street', first:true,
+    prices:{}, prev:null, hist:Object.fromEntries(CANDIES.map(c => [c.id, []])), spike:null, headline:null,
+    buzz:0, rep:0, paidOff:false, pending:null, daysSincePay:0,
+    manip:[], hypeUsedToday:false, scoutWipeToday:false, scoutTipToday:false,
+    trends:{}, tip:null, netHist:[2500 - debt],
+    gear:{ yoyo:0, magickit:false, cap:false, lunchbox:0, megapack:false, ride:'feet', scout:false, treehouse:false },
+    stats:{ profit:0, best:0, dazzles:0, chases:0, deals:0, hypes:0 },
+    log:[],
+  };
+}
+
+const loc = () => locByName(S.loc);
+const carried = () => CANDIES.reduce((t, c) => t + S.inv[c.id], 0);
+const space = () => S.pack - carried();
+const net = () => S.money + S.bank - S.debt;
+const portfolioVal = () => CANDIES.reduce((t, c) => t + (S.inv[c.id] + S.stash[c.id]) * (S.prices[c.id] || 0), 0);
+const distractSkill = () => S.gear.yoyo + (S.gear.magickit ? 2 : 0);
+const repLevel = () => { let i = 0; REP_LEVELS.forEach(([min], j) => { if (S.rep >= min) i = j; }); return i; };
+const sellBonus = () => repLevel() * 0.01;
+const canRepBonus = id => !(S.boughtToday?.[id] > 0);
+const sellPrice = id => Math.floor(S.prices[id] * (1 + (canRepBonus(id) ? sellBonus() : 0)));
+function monitorOdds(name) {
+  const opsMult = S.manip.filter(m => m.loc === name && m.monMult).reduce((a, m) => a * m.monMult, 1);
+  return clamp((0.05 + 0.35 * S.buzz / 100) * locByName(name).risk * RIDES[S.gear.ride].mon * diffCfg().copMult * opsMult, 0, 0.90);
+}
+const addBuzz = n => { S.buzz = clamp(Math.round(S.buzz + n), 0, 100); };
+const tradeBuzz = valueCents => Math.min(12, 1 + Math.floor(valueCents / 3500));
+function addRep(n) {
+  if (n <= 0) return;
+  const before = repLevel();
+  S.rep += n;
+  const after = repLevel();
+  if (after > before) {
+    const name = REP_LEVELS[after][1];
+    news(`Everyone at recess knows you: you're a ${name} now!`, 'good');
+    toast(`⭐ New rank: ${name}`, 'good');
+    sfx('win');
+  }
+}
+
+function saveGame() {
+  if (!S) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {}
+}
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 ? s : null; } catch { return null; }
+}
+const clearSave = () => { try { localStorage.removeItem(SAVE_KEY); } catch {} };
+
+function rollPrices() {
+  S.prev = S.first ? null : { ...S.prices };
+  const L = loc();
+  S.prices = Object.fromEntries(CANDIES.map(c => [c.id, Math.max(5, Math.round(rand(c.min, c.max) * (L.mods[c.id] || 1)))]));
+
+  for (const key of Object.keys(S.trends)) {
+    const tr = S.trends[key];
+    if (tr.loc === S.loc && S.prices[tr.candy]) {
+      S.prices[tr.candy] = Math.max(5, Math.round(S.prices[tr.candy] * tr.mult));
+    }
+    tr.days--;
+    if (tr.days <= 0) delete S.trends[key];
+  }
+  if (!S.first && Math.random() < 0.32 && Object.keys(S.trends).length < 3) {
+    const tc = pick(CANDIES), tl = pick(LOCS);
+    const up = Math.random() < 0.5;
+    S.trends[`${tl.name}:${tc.id}`] = { loc: tl.name, candy: tc.id, mult: up ? 1.35 : 0.72, days: rand(2, 3) };
+    if (Math.random() < 0.65) {
+      news(`Playground tip: ${tc.name} at ${tl.name} is trending ${up ? 'super high' : 'super cheap'} for a couple days!`, 'info');
+    }
+  }
+
+  if (S.tip && S.tip.loc === S.loc) {
+    S.prices[S.tip.candy] = Math.max(5, Math.round(S.prices[S.tip.candy] * S.tip.mult));
+    S.spike = S.tip.candy;
+    news(`Scout tip paid off: ${candyById(S.tip.candy).name} at ${S.loc} jumped ${S.tip.mult > 1 ? 'way up' : 'way down'}!`, 'ops');
+    S.tip = null;
+  } else if (S.tip && S.tip.days > 0) {
+    S.tip.days--;
+    if (S.tip.days <= 0) S.tip = null;
+  }
+
+  for (const [candy, mult] of Object.entries(S.volImpact || {})) {
+    if (S.prices[candy]) S.prices[candy] = Math.max(5, Math.round(S.prices[candy] * mult));
+  }
+  S.volImpact = {};
+
+  for (const m of S.manip) {
+    if (m.loc === S.loc && S.prices[m.candy]) {
+      S.prices[m.candy] = Math.max(5, Math.round(S.prices[m.candy] * m.mult));
+      if (m.mult > 1.2) S.spike = m.candy;
+    }
+  }
+
+  let headline = null;
+  if (!S.first) {
+    for (const [odds, candy, mult, msg] of shuffle([...MARKET_EVENTS])) {
+      if (chance(odds)) { S.prices[candy] = Math.max(5, Math.floor(S.prices[candy] * mult)); S.spike = candy; headline = msg; break; }
+    }
+  }
+  for (const c of CANDIES) { S.hist[c.id].push(S.prices[c.id]); if (S.hist[c.id].length > 14) S.hist[c.id].shift(); }
+  return headline;
+}
+
+/* =====================================================================
+   SOUND (cheerful WebAudio synth)
+   ===================================================================== */
+let ac = null, muted = localStorage.getItem(MUTE_KEY) === '1';
+function tone(f, t0, dur, type = 'triangle', vol = 0.06, f2) {
+  const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const SFX = {
+  buy:    () => { tone(523, 0, .06); tone(659, .06, .09); },
+  sell:   () => { tone(784, 0, .06); tone(1046, .06, .16); },
+  error:  () => tone(220, 0, .18, 'sine', .05, 160),
+  whistle:() => { tone(880, 0, .1, 'sine', .06, 1180); tone(1180, .12, .15, 'sine', .06, 880); },
+  travel: () => { tone(392, 0, .12, 'triangle', .05); tone(523, .12, .25, 'triangle', .05); },
+  hype:   () => { tone(587, 0, .07); tone(740, .07, .07); tone(880, .14, .14); },
+  win:    () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .08, .18, 'triangle', .06)),
+  lose:   () => [392, 349, 330, 262].forEach((f, i) => tone(f, i * .14, .22, 'triangle', .06)),
+  click:  () => tone(920, 0, .03, 'triangle', .025),
+};
+function sfx(name) {
+  if (muted) return;
+  try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); SFX[name](); } catch {}
+}
+
+/* =====================================================================
+   UI PRIMITIVES
+   ===================================================================== */
+function modal({ title, body = '', buttons = [{ label:'OK', cls:'pink' }], tone: kind = '', shake = false, wide = false, dismissible = true }) {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = val => {
+      if (settled) return;
+      settled = true;
+      activeModalDismiss = null;
+      $('#overlay').classList.remove('show');
+      resolve(val);
+    };
+    activeModalDismiss = dismissible ? () => finish(false) : null;
+
+    $('#mTitle').textContent = title;
+    const b = $('#mBody'); b.innerHTML = '';
+    if (typeof body === 'string') b.innerHTML = body; else b.append(body);
+    const bar = $('#mButtons'); bar.innerHTML = '';
+    for (const def of buttons) {
+      const el = document.createElement('button');
+      el.className = 'btn ' + (def.cls || ''); el.textContent = def.label; el.disabled = !!def.disabled;
+      if (def.title) el.title = def.title;
+      el.onclick = () => {
+        if (def.onClick && def.onClick() === false) return;
+        finish(def.value ?? def.label);
+      };
+      bar.append(el);
+    }
+    const dlg = $('#dialog');
+    dlg.className = 'dialog ' + kind + (wide ? ' wide' : '');
+    $('#overlay').classList.add('show');
+    if (shake) { void dlg.offsetWidth; dlg.classList.add('shake'); }
+    setTimeout(() => (b.querySelector('input') || bar.querySelector('button:not(:disabled):last-child') || bar.querySelector('button'))?.focus(), 30);
+  });
+}
+
+$('#overlay').addEventListener('click', e => {
+  if (e.target === $('#overlay') && activeModalDismiss) { sfx('click'); activeModalDismiss(); }
+});
+
+function toast(html, kind = 'info') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind; el.innerHTML = html;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function news(text, kind = 'info') {
+  if (!S) return;
+  S.log.push({ d: Math.min(S.day + 1, S.daysEnd), t: text, k: kind });
+  if (S.log.length > 40) S.log.shift();
+  appendNews(S.log[S.log.length - 1]);
+}
+function appendNews({ d, t, k }) {
+  const li = document.createElement('li');
+  li.className = k; li.innerHTML = `<em>D${d}</em>${esc(t)}`;
+  $('#news').append(li);
+  const list = $('#news'); while (list.children.length > 40) list.firstChild.remove();
+}
+
+function tween(el, to, fmt = money) {
+  const from = el._v ?? to; el._v = to;
+  if (from === to || reducedMotion) { el.textContent = fmt(to); return; }
+  const start = performance.now(), dur = 380;
+  cancelAnimationFrame(el._raf);
+  const stepFn = now => {
+    const k = Math.min(1, (now - start) / dur), e = 1 - (1 - k) ** 3;
+    el.textContent = fmt(from + (to - from) * e);
+    if (k < 1) el._raf = requestAnimationFrame(stepFn);
+  };
+  el._raf = requestAnimationFrame(stepFn);
+}
+
+function sparkline(values) {
+  if (values.length < 2) return '<svg class="spark" viewBox="0 0 84 26" aria-hidden="true"></svg>';
+  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
+  const pts = values.map((v, i) => [i / (values.length - 1) * 80 + 2, 23 - (v - lo) / span * 20]);
+  const up = values[values.length - 1] >= values[0];
+  const color = up ? '#00c48c' : '#ff5a5f';
+  const [lx, ly] = pts[pts.length - 1];
+  return `<svg class="spark" viewBox="0 0 84 26" aria-hidden="true">
+    <polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lx}" cy="${ly}" r="2.6" fill="${color}"/></svg>`;
+}
+
+function hypeBadgeHtml(m) {
+  const icons = { samples:'🎁', craze:'🔥', rumor:'💬', bakesale:'🧁' };
+  const cls = m.type === 'bakesale' ? 'ops-bad' : 'ops';
+  return `<span class="tag ${cls}" title="${esc(m.label)} (${m.days}d left)">${icons[m.type] || '📣'} ${esc(m.shortLabel)}</span>`;
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render() {
+  if (!S) return;
+  const cfg = diffCfg();
+  const lvl = repLevel(), [curMin, curName] = REP_LEVELS[lvl], next = REP_LEVELS[lvl + 1];
+  $('#locName').innerHTML = `${esc(S.loc)} ${S.manip.filter(m => m.loc === S.loc).map(hypeBadgeHtml).join('')}`;
+  $('#dayText').textContent = `${Math.min(S.day + 1, S.daysEnd)} / ${S.daysEnd}`;
+  $('#dayBar').style.width = (S.day / S.daysEnd * 100) + '%';
+  $('#buzzText').textContent = S.buzz;
+  $('#buzzBar').style.width = S.buzz + '%';
+  $('#buzzGauge').classList.toggle('buzz-hot', S.buzz >= 60);
+  $('#buzzGauge').title = 'More buzz = more Hall Monitors! Cools 6/day, or 25 when you chill & do homework.';
+  $('#repName').textContent = '⭐ ' + curName;
+  $('#repText').textContent = S.rep;
+  $('#repBar').style.width = next ? ((S.rep - curMin) / (next[0] - curMin) * 100) + '%' : '100%';
+  $('#repGauge').title = next ? `${next[0] - S.rep} popularity to ${next[1]}. Sale bonus +${lvl}%.` : `Top rank! Sale bonus +${lvl}%.`;
+
+  $('#diffBadge').textContent = `${cfg.name} · ${S.daysEnd}d`;
+  $('#bankLabel').textContent = `Piggy Bank · ${Math.round(cfg.bankRate * 100)}%/day`;
+  $('#debtLabel').textContent = `Big Sibling IOU · ${Math.round(cfg.debtRate * 100)}%/day`;
+  tween($('#sWallet'), S.money); tween($('#sBank'), S.bank); tween($('#sDebt'), S.debt);
+  const n = net(); tween($('#sNet'), n); $('#sNet').style.color = n >= 0 ? '#009e70' : '#e03e45';
+  const pv = portfolioVal();
+  $('#sPort').textContent = pv > 0 ? `+${money(pv)} in pack/stash (trade before Day ${S.daysEnd}!)` : 'Backpack treats worth $0.00';
+  $('#sDistract').textContent = distractSkill();
+  $('#starText').textContent = `${S.stars} / 5 ⭐`;
+  $('#starBar').style.width = (S.stars / 5 * 100) + '%';
+  $('#packMeter').textContent = `${carried()} / ${S.pack}`;
+  $('#packBar').style.width = Math.min(100, carried() / S.pack * 100) + '%';
+  $('#packText').textContent = `${space()} slots free${sellBonus() ? ` · popularity bonus +${lvl}%` : ''}`;
+
+  $('#finalBanner').classList.toggle('hidden', S.day < S.daysEnd - 1);
+
+  const tags = [];
+  if (S.gear.yoyo) tags.push(`🪀 Yo-Yo ×${S.gear.yoyo}`);
+  if (S.gear.magickit) tags.push('🎩 Magic Kit');
+  if (S.gear.cap) tags.push('🧢 Sneaky Cap');
+  if (S.gear.ride !== 'feet') tags.push(`${RIDES[S.gear.ride].icon} ${RIDES[S.gear.ride].label}`);
+  if (S.gear.megapack) tags.push('🎒 Mega Pack');
+  if (S.gear.scout) tags.push('📣 Best Friend Scout');
+  if (S.gear.treehouse) tags.push('🌳 Treehouse Stash');
+  $('#loadout').innerHTML = tags.length ? tags.map(t => `<span class="tag">${t}</span>`).join('') : '<span class="hint" style="margin:0">No gear yet! Visit the Gear shop.</span>';
+
+  $('#marketBody').innerHTML = CANDIES.map(c => {
+    const p = S.prices[c.id], mid = (c.min + c.max) / 2;
+    let delta = '';
+    if (S.prev) {
+      const pct = Math.round((p - S.prev[c.id]) / S.prev[c.id] * 100);
+      if (pct) delta = `<span class="${pct > 0 ? 'up' : 'down'}">${pct > 0 ? '▲' : '▼'}${Math.abs(pct)}%</span>`;
+    }
+    const deal = p < mid * 0.75 ? '<span class="deal cheap">Bargain</span>' : p > mid * 1.3 ? '<span class="deal pricey">Hot!</span>' : '';
+    const activeOps = S.manip.filter(m => m.loc === S.loc && m.candy === c.id).map(hypeBadgeHtml).join('');
+    const own = S.inv[c.id], st = S.stash[c.id];
+    const basisParts = [];
+    if (own && S.cost[c.id]) basisParts.push(`avg ${money(S.cost[c.id])}`);
+    if (st) basisParts.push(`${st} in box`);
+    const basis = basisParts.length ? `<small>${basisParts.join(' · ')}</small>` : '';
+    return `<div class="mrow ${S.spike === c.id ? 'spike' : ''}">
+      <div class="c-name candy"><span class="c-ico">${c.icon}</span><span>${c.name}</span>${activeOps}</div>
+      <div class="c-spark">${sparkline(S.hist[c.id])}</div>
+      <div class="c-price pricebox"><span class="price">${money(p)}</span><div class="sub">${deal}${delta}</div></div>
+      <div class="c-own num own">${own || '<span class="dim">·</span>'}${basis}</div>
+      <div class="c-acts acts">
+        <button class="btn sm cyan" data-buy="${c.id}" ${S.money >= p && space() > 0 ? '' : 'disabled'}>Buy</button>
+        <button class="btn sm" data-sell="${c.id}" ${own ? '' : 'disabled'}>Sell</button>
+      </div></div>`;
+  }).join('');
+
+  $('#city').innerHTML = LOCS.map((l, i) => {
+    const here = l.name === S.loc;
+    const mods = Object.entries(l.mods).map(([id, m]) =>
+      `<span class="tag ${m < 1 ? 'cheap' : 'high'}" title="${m < 1 ? 'Cheap to buy here' : 'Sells high here'}">${m < 1 ? '▼' : '▲'} ${candyById(id).short}</span>`).join('');
+    const locOps = S.manip.filter(m => m.loc === l.name).map(hypeBadgeHtml).join('');
+    return `<button class="spot ${here ? 'here' : ''}" data-go="${esc(l.name)}" ${here ? 'aria-current="true"' : ''} title="${esc(l.note)}">
+      <kbd>${i + 1}</kbd><b>${l.name}</b>
+      ${here ? '<span class="here-label">You are here</span>' : `<span class="hint" style="margin:0;font-size:11.5px">Monitor odds ≈ ${Math.round(monitorOdds(l.name) * 100)}%</span>`}
+      <span class="tags">${mods}${locOps}<span class="tag risk-${riskLabel(l.risk)}">Watch ${riskLabel(l.risk)}</span></span></button>`;
+  }).join('');
+  $('#riskHint').textContent = `${loc().note} ${S.buzz >= 60 ? 'Hall Monitors are on high alert!' : ''}`;
+  $('#chillBtn').disabled = busy;
+
+  const atHome = S.loc === 'Home Street';
+  const canStash = atHome || S.gear.treehouse;
+  $('#btnIOU').disabled = !atHome;
+  $('#btnBank').disabled = !atHome;
+  $('#btnStash').disabled = !canStash;
+  $('#svcHint').textContent = atHome
+    ? 'Gear & Hype work everywhere! Piggy Bank, IOU & Stash Box are open at Home Street.'
+    : (S.gear.treehouse ? 'Gear, Hype & Treehouse Stash open here! Visit Home Street for Piggy Bank & IOU.' : 'Gear & Hype work everywhere! Go to Home Street for Piggy Bank, IOU & Stash Box.');
+  $('#muteBtn').textContent = muted ? '🔇' : '🔊';
+}
+
+/* =====================================================================
+   TRADING
+   ===================================================================== */
+function amountPicker(max, onChange) {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<div class="amount">
+      <input type="number" min="0" max="${max}" value="${max}" inputmode="numeric" aria-label="Amount">
+      <input type="range" min="0" max="${max}" value="${max}" aria-label="Amount slider">
+    </div>
+    <div class="amount">
+      <button class="chip" data-p="25">25%</button><button class="chip" data-p="50">50%</button>
+      <button class="chip" data-p="75">75%</button><button class="chip" data-p="100">Max</button>
+    </div>`;
+  const num = wrap.querySelector('input[type=number]'), rng = wrap.querySelector('input[type=range]');
+  const val = () => clamp(Math.floor(Number(num.value) || 0), 0, max);
+  const set = v => { num.value = rng.value = clamp(Math.floor(Number(v) || 0), 0, max); onChange(val()); };
+  num.oninput = () => { rng.value = num.value; onChange(val()); };
+  rng.oninput = () => set(rng.value);
+  wrap.querySelectorAll('.chip').forEach(c => c.onclick = () => set(max * c.dataset.p / 100));
+  wrap.value = () => Math.floor(Number(num.value));
+  setTimeout(() => onChange(max));
+  return wrap;
+}
+
+async function trade(id, buying) {
+  const c = candyById(id), price = buying ? S.prices[id] : sellPrice(id);
+  const max = buying ? Math.min(Math.floor(S.money / price), space()) : S.inv[id];
+  const body = document.createElement('div');
+  const repNote = !buying && sellBonus()
+    ? (canRepBonus(id) ? ` <span class="up">(incl. +${repLevel()}% popularity bonus)</span>` : ` <span class="dim">(Same-day resale — no bonus)</span>`)
+    : '';
+  body.innerHTML = `<div>${money(price)} each${repNote} · you have <b>${S.inv[id]}</b> · ${buying ? `${space()} slots free` : `allowance ${money(S.money)}`}</div>`;
+  const total = document.createElement('div'); total.className = 'total';
+  const err = document.createElement('div'); err.className = 'err';
+  const picker = amountPicker(max, v => {
+    let html = `<span>${buying ? 'Cost' : 'You get'}: <b>${money(v * price)}</b></span>`;
+    if (!buying && S.cost[id]) {
+      const pl = (price - S.cost[id]) * v;
+      html += `<span>Profit: <b class="${pl >= 0 ? 'up' : 'down'}">${money(pl)}</b></span>`;
+    }
+    html += `<span>Buzz: <b style="color:var(--pink)">+${v ? tradeBuzz(v * price) : 0}</b></span>`;
+    total.innerHTML = html;
+  });
+  body.append(picker, total, err);
+  let amt = 0;
+  const ok = await modal({
+    title: `${c.icon} ${buying ? 'Buy' : 'Sell'} ${c.name}`, body,
+    buttons: [
+      { label:'Cancel', cls:'ghost', value:false },
+      { label: buying ? 'Buy' : 'Sell', cls: buying ? 'cyan' : 'pink', value:true, onClick: () => {
+          amt = picker.value();
+          if (!Number.isInteger(amt) || amt < 0 || amt > max) { err.textContent = `Enter a whole number from 0 to ${max}.`; sfx('error'); return false; }
+      } },
+    ],
+  });
+  if (!ok || amt === 0) return;
+  const value = amt * price;
+  if (buying) {
+    const held = S.inv[id] + S.stash[id];
+    S.cost[id] = Math.round((S.cost[id] * held + value) / (held + amt));
+    S.money -= value; S.inv[id] += amt;
+    S.boughtToday[id] = (S.boughtToday[id] || 0) + amt;
+    S.dailyVol.buy[id] = (S.dailyVol.buy[id] || 0) + amt;
+    news(`Bought ${amt} ${c.name} for ${money(value)}.`, 'info');
+    sfx('buy');
+  } else {
+    const profit = (price - S.cost[id]) * amt;
+    S.money += value; S.inv[id] -= amt;
+    S.boughtToday[id] = Math.max(0, (S.boughtToday[id] || 0) - amt);
+    S.dailyVol.sell[id] = (S.dailyVol.sell[id] || 0) + amt;
+    if (S.inv[id] + S.stash[id] === 0) S.cost[id] = 0;
+    S.stats.profit += profit; S.stats.best = Math.max(S.stats.best, profit); S.stats.deals++;
+    addRep(clamp(Math.floor(profit / 400), 0, 40));
+    news(`Sold ${amt} ${c.name} for ${money(value)} (${profit >= 0 ? 'profit' : 'loss'} ${money(Math.abs(profit))}).`, profit >= 0 ? 'good' : 'bad');
+    toast(`Sold ${c.name}<span class="mono ${profit >= 0 ? 'up' : 'down'}">${profit >= 0 ? '+' : ''}${money(profit)}</span>`, profit >= 0 ? 'good' : 'bad');
+    sfx('sell');
+  }
+  addBuzz(tradeBuzz(value));
+  render(); saveGame();
+}
+
+/* =====================================================================
+   MARKET MANIPULATION: BUZZ & HYPE
+   ===================================================================== */
+function openHype() {
+  const body = document.createElement('div');
+  const head = document.createElement('div'); head.className = 'svc-info';
+  const activeBox = document.createElement('div');
+  const controls = document.createElement('div'); controls.className = 'ops-controls';
+  controls.innerHTML = `
+    <div><label for="hypeCandy">Target candy</label><select id="hypeCandy">${CANDIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('')}</select></div>
+    <div><label for="hypeLoc">Target hangout spot</label><select id="hypeLoc">${LOCS.map(l => `<option value="${esc(l.name)}" ${l.name === S.loc ? 'selected' : ''}>${l.name}${l.name === S.loc ? ' (here)' : ''}</option>`).join('')}</select></div>`;
+  const grid = document.createElement('div'); grid.className = 'shop';
+  const scoutBox = document.createElement('div');
+  const err = document.createElement('div'); err.className = 'err';
+
+  const getCandy = () => candyById(controls.querySelector('#hypeCandy').value);
+  const getLoc = () => controls.querySelector('#hypeLoc').value;
+
+  const applyHype = op => {
+    if (op.loc === S.loc && S.prices[op.candy]) {
+      S.prices[op.candy] = Math.max(5, Math.round(S.prices[op.candy] * op.mult));
+      if (op.mult > 1.2) S.spike = op.candy;
+      op.days = 1;
+    }
+    S.manip.push(op);
+    S.hypeUsedToday = true;
+    S.stats.hypes++;
+  };
+
+  const draw = (msg = '') => {
+    const lvl = repLevel();
+    const c = getCandy(), targetLoc = getLoc();
+    const mid = (c.min + c.max) / 2;
+    const crazeCost = Math.max(800, Math.round(mid * 0.4));
+    const slotsFull = S.manip.length >= 2;
+    const usedToday = S.hypeUsedToday;
+
+    head.innerHTML = `<div>Allowance<b>${money(S.money)}</b></div><div>Active Hypes<b>${S.manip.length} / 2</b></div><div>Buzz<b>${S.buzz}</b></div><div>Rank<b>${REP_LEVELS[lvl][1]}</b></div>`;
+    activeBox.innerHTML = S.manip.length
+      ? `<div class="ops-active">${S.manip.map(m => `<span class="tag ${m.type === 'bakesale' ? 'ops-bad' : 'ops'}">${esc(m.label)} · ${esc(m.loc)} (${m.days}d)</span>`).join('')}</div>`
+      : '<div class="hint" style="margin:0 0 6px">No active candy hype! Max 2 active at once (1 started per day).</div>';
+
+    const hasSampleCandies = S.inv[c.id] >= 3;
+    const sampleCostLabel = hasSampleCandies ? '3 treats or $5.00' : '$5.00';
+    const cards = [
+      { id:'samples', icon:'🎁', name:'Free Samples', lvl:0, buzz:'+12', priceText:sampleCostLabel,
+        desc:`Hand out samples at ${targetLoc} to drop ${c.short} ×0.60 (−40%) for 2 days.`,
+        disabled: usedToday || slotsFull || (!hasSampleCandies && S.money < 500) },
+      { id:'craze', icon:'🔥', name:'Lunchtable Craze', lvl:1, buzz:'+16', priceText:money(crazeCost),
+        desc:`Start a big craze at ${targetLoc} to boost ${c.short} ×1.55 (+55%) for 2 days.`,
+        disabled: usedToday || slotsFull || lvl < 1 || S.money < crazeCost },
+      { id:'rumorUp', icon:'💬', name:'Playground Rumor: Hype', lvl:2, buzz:'+8', priceText:'$12.00',
+        desc:`Tell everyone ${c.short} is the coolest at ${targetLoc} (×1.32 for 2 days). 20% flop if Buzz ≥ 75.`,
+        disabled: usedToday || slotsFull || lvl < 2 || S.money < 1200 },
+      { id:'rumorDown', icon:'🫠', name:'Rumor: Melted Batch', lvl:2, buzz:'+8', priceText:'$12.00',
+        desc:`Warn kids ${c.short} is melting at ${targetLoc} (×0.68 for 2 days). 20% flop if Buzz ≥ 75.`,
+        disabled: usedToday || slotsFull || lvl < 2 || S.money < 1200 },
+      { id:'bakesale', icon:'🧁', name:'Pop-Up Bake Sale', lvl:3, buzz:'−10', priceText:'$20.00',
+        desc:`Host a sale at ${targetLoc} (another spot): ${c.short} jumps ×1.90, Buzz −10, but 1.6× monitors there!`,
+        disabled: usedToday || slotsFull || lvl < 3 || targetLoc === S.loc || S.money < 2000,
+        extraLock: targetLoc === S.loc && lvl >= 3 ? 'Pick other spot' : null },
+    ];
+
+    grid.innerHTML = cards.map(card => {
+      const locked = lvl < card.lvl;
+      let btnLabel = 'Start';
+      if (locked) btnLabel = `🔒 ${REP_LEVELS[card.lvl][1]}`;
+      else if (card.extraLock) btnLabel = card.extraLock;
+      else if (usedToday) btnLabel = '1/day used';
+      else if (slotsFull) btnLabel = 'Slots full';
+      else if (card.disabled) btnLabel = 'Need cash';
+      return `<div class="item ${locked ? 'locked' : ''}">
+        <div class="ihead"><span class="ico">${card.icon}</span><div><b>${card.name}</b> <span class="dim" style="font-size:11.5px">· Buzz ${card.buzz}</span></div></div>
+        <p>${card.desc}</p>
+        <div class="ifoot"><span class="iprice">${card.priceText}</span><button class="btn sm ${card.disabled ? '' : 'purple'}" data-op="${card.id}" ${card.disabled ? 'disabled' : ''}>${btnLabel}</button></div></div>`;
+    }).join('');
+
+    if (S.gear.scout) {
+      scoutBox.innerHTML = `<div style="margin-top:12px;padding-top:10px;border-top:2px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="tag ops">📣 Best Friend Scout</span>
+        <button class="btn sm amber" id="scoutWipeBtn" ${S.scoutWipeToday || S.buzz <= 0 || S.money < 1500 ? 'disabled' : ''}>Cool Buzz −30 ($15.00)</button>
+        <button class="btn sm cyan" id="scoutTipBtn" ${S.scoutTipToday || S.money < 800 ? 'disabled' : ''}>Get Scout Tip ($8.00)</button>
+      </div>`;
+    } else {
+      scoutBox.innerHTML = '<div class="hint" style="margin-top:10px">Recruit a 📣 <b>Best Friend Scout</b> in the Gear shop to unlock instant Buzz cooldowns &amp; Scout Tips!</div>';
+    }
+
+    err.textContent = msg;
+    render(); saveGame();
+  };
+
+  controls.onchange = () => draw();
+  grid.onclick = e => {
+    const b = e.target.closest('[data-op]'); if (!b || b.disabled) return;
+    const opId = b.dataset.op;
+    const c = getCandy(), targetLoc = getLoc(), lvl = repLevel();
+    if (S.hypeUsedToday || S.manip.length >= 2) return;
+
+    if (opId === 'samples') {
+      if (S.inv[c.id] >= 3) {
+        S.inv[c.id] -= 3;
+        if (S.inv[c.id] + S.stash[c.id] === 0) S.cost[c.id] = 0;
+      } else if (S.money >= 500) {
+        S.money -= 500;
+      } else return;
+      addBuzz(12);
+      applyHype({ candy:c.id, loc:targetLoc, mult:0.60, days:2, type:'samples', label:`Samples: ${c.short}`, shortLabel:`🎁 ${c.short}` });
+      news(`Handed out ${c.name} samples at ${targetLoc}! Prices dropped −40%.`, 'ops');
+      toast(`🎁 Free Samples at ${targetLoc}`, 'ops'); sfx('hype');
+    } else if (opId === 'craze' && lvl >= 1) {
+      const cost = Math.max(800, Math.round(((c.min + c.max) / 2) * 0.4));
+      if (S.money < cost) return;
+      S.money -= cost; addBuzz(16);
+      applyHype({ candy:c.id, loc:targetLoc, mult:1.55, days:2, type:'craze', label:`Craze: ${c.short}`, shortLabel:`🔥 ${c.short}` });
+      news(`Started a ${c.name} craze at ${targetLoc}! Prices jumped +55%.`, 'ops');
+      toast(`🔥 Craze at ${targetLoc}!`, 'ops'); sfx('hype');
+    } else if ((opId === 'rumorUp' || opId === 'rumorDown') && lvl >= 2) {
+      if (S.money < 1200) return;
+      S.money -= 1200; addBuzz(8);
+      if (S.buzz >= 75 && Math.random() < 0.2) {
+        S.hypeUsedToday = true;
+        news(`Your ${c.name} rumor at ${targetLoc} fizzled—Hall Monitors were watching too closely!`, 'bad');
+        toast('💬 Rumor fizzled!', 'bad'); sfx('error');
+        return draw('Rumor fizzled because Monitor Buzz is ≥ 75!');
+      }
+      const up = opId === 'rumorUp';
+      applyHype({ candy:c.id, loc:targetLoc, mult:up ? 1.32 : 0.68, days:2, type:'rumor', label:`${up ? 'Hype' : 'Melt'} ${c.short}`, shortLabel:`💬 ${c.short}` });
+      news(`Spread a ${up ? 'hype' : 'melting'} rumor about ${c.name} at ${targetLoc}!`, 'ops');
+      toast(`💬 Rumor spread at ${targetLoc}`, 'ops'); sfx('hype');
+    } else if (opId === 'bakesale' && lvl >= 3 && targetLoc !== S.loc) {
+      if (S.money < 2000) return;
+      S.money -= 2000; addBuzz(-10);
+      applyHype({ candy:c.id, loc:targetLoc, mult:1.90, days:2, type:'bakesale', monMult:1.6, label:`Bake Sale: ${c.short}`, shortLabel:`🧁 ${c.short}` });
+      news(`Pop-Up Bake Sale at ${targetLoc}! ${c.name} spiked +90% and your Buzz dropped −10!`, 'ops');
+      toast(`🧁 Bake Sale at ${targetLoc}!`, 'ops'); sfx('hype');
+    }
+    draw();
+  };
+
+  scoutBox.onclick = e => {
+    if (e.target.id === 'scoutWipeBtn' && !S.scoutWipeToday && S.money >= 1500 && S.buzz > 0) {
+      S.money -= 1500; addBuzz(-30); S.scoutWipeToday = true;
+      news('Your Best Friend Scout cleared the hallway chatter. Buzz −30!', 'ops');
+      toast('📣 Buzz −30', 'ops'); sfx('hype');
+      draw();
+    } else if (e.target.id === 'scoutTipBtn' && !S.scoutTipToday && S.money >= 800) {
+      S.money -= 800; S.scoutTipToday = true;
+      const tc = pick(CANDIES), tl = pick(LOCS.filter(l => l.name !== S.loc));
+      const up = Math.random() < 0.55;
+      S.tip = { candy:tc.id, loc:tl.name, mult:up ? 1.85 : 0.45, days:2 };
+      news(`Scout tip: Visit ${tl.name} in the next 2 days — ${tc.name} is about to ${up ? 'skyrocket' : 'go on super sale'}!`, 'ops');
+      toast(`📣 Tip: ${tc.short} at ${tl.name}`, 'ops'); sfx('hype');
+      draw(`Scout tip: ${tc.name} at ${tl.name} will ${up ? 'skyrocket (+85%)' : 'drop (−55%)'} when you visit within 2 days!`);
+    }
+  };
+
+  body.append(head, activeBox, controls, grid, scoutBox, err);
+  draw();
+  return modal({ title:'📣 Buzz & Hype', body, tone:'ops', wide:true, buttons:[{ label:'Done', cls:'pink' }] });
+}
+
+/* =====================================================================
+   SERVICES (IOU, Piggy Bank, Stash Box, Gear)
+   ===================================================================== */
+function serviceRow(label, sub, getMaxCents, verb, cls, act, refresh) {
+  const row = document.createElement('div'); row.className = 'svc-row';
+  row.innerHTML = `<div><b>${label}</b><small>${sub}</small></div>
+    <input type="number" min="0" step="0.01" inputmode="decimal" aria-label="${label} dollars">
+    <button class="chip">Max</button><button class="btn sm ${cls}">${verb}</button>`;
+  const inp = row.querySelector('input');
+  const [maxBtn, go] = row.querySelectorAll('button');
+  maxBtn.onclick = () => inp.value = (getMaxCents() / 100).toFixed(2);
+  inp.onkeydown = e => { if (e.key === 'Enter') go.click(); };
+  go.onclick = () => {
+    const cents = Math.round(Number(inp.value) * 100), max = getMaxCents();
+    if (!Number.isFinite(cents) || cents <= 0) { sfx('error'); return refresh('Enter a dollar amount above $0.00.'); }
+    if (cents > max) { sfx('error'); return refresh(`The most you can do here is ${money(max)}.`); }
+    act(cents); inp.value = ''; sfx('click'); refresh('');
+  };
+  return row;
+}
+
+function servicePanel(title, info, rows) {
+  const body = document.createElement('div');
+  const infoEl = document.createElement('div'); infoEl.className = 'svc-info';
+  const err = document.createElement('div'); err.className = 'err';
+  const refresh = msg => { infoEl.innerHTML = info().map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join(''); err.textContent = msg || ''; render(); saveGame(); };
+  body.append(infoEl, ...rows(refresh), err);
+  refresh('');
+  return modal({ title, body, buttons:[{ label:'Done', cls:'pink' }] });
+}
+
+function openIOU() {
+  const cfg = diffCfg();
+  return servicePanel('🚲 Big Sibling IOU', () => [['IOU Left', money(S.debt)], ['Allowance', money(S.money)], ['Chore Fee', `${Math.round(cfg.debtRate * 100)}%/day`]], refresh => {
+    const payAllBtn = document.createElement('button');
+    payAllBtn.className = 'btn sm cyan';
+    payAllBtn.textContent = '⚡ Pay off entire IOU!';
+    payAllBtn.style.marginBottom = '10px';
+    payAllBtn.disabled = S.debt <= 0 || S.money < S.debt;
+    payAllBtn.onclick = () => {
+      const v = S.debt;
+      S.money -= v; S.debt = 0; S.daysSincePay = 0;
+      news(`Paid back the entire ${money(v)} IOU! Dream bike is yours!`, 'good');
+      if (!S.paidOff) { S.paidOff = true; toast('🚲 IOU cleared! +50 popularity', 'good'); addRep(50); }
+      sfx('win');
+      payAllBtn.disabled = true;
+      refresh('');
+    };
+    return [
+      payAllBtn,
+      serviceRow('Pay Back', 'Pay down your dream bike IOU', () => Math.min(S.debt, S.money), 'Pay', 'cyan', v => {
+        S.money -= v; S.debt -= v; S.daysSincePay = 0;
+        news(`Paid back ${money(v)} toward your IOU.`, 'good');
+        if (S.debt === 0 && !S.paidOff) { S.paidOff = true; news('You paid off the whole IOU! Awesome!', 'good'); toast('🚲 IOU cleared! +50 popularity', 'good'); addRep(50); }
+        payAllBtn.disabled = S.debt <= 0 || S.money < S.debt;
+      }, refresh),
+      serviceRow('Borrow', 'Borrow up to your current IOU and allowance', () => S.debt === 0 ? S.money : Math.min(S.debt, S.money), 'Borrow', '',
+        v => { S.money += v; S.debt += v; news(`Borrowed ${money(v)} from your big sibling.`, 'bad'); payAllBtn.disabled = S.debt <= 0 || S.money < S.debt; }, refresh),
+    ];
+  });
+}
+
+function openBank() {
+  const cfg = diffCfg();
+  return servicePanel('🐷 Piggy Bank', () => [['Piggy Bank', money(S.bank)], ['Allowance', money(S.money)], ['Daily cap', money(cfg.bankCap)]], refresh => [
+    serviceRow('Save', `Safe & earns ${Math.round(cfg.bankRate * 100)}%/day`, () => S.money, 'Save', 'cyan',
+      v => { S.money -= v; S.bank += v; news(`Saved ${money(v)} in your Piggy Bank.`, 'info'); }, refresh),
+    serviceRow('Take Out', 'Move cash to allowance', () => S.bank, 'Take', '',
+      v => { S.bank -= v; S.money += v; news(`Took ${money(v)} out of your Piggy Bank.`, 'info'); }, refresh),
+  ]);
+}
+
+function openStash() {
+  const body = document.createElement('div');
+  const info = document.createElement('div'); info.className = 'svc-info';
+  const err = document.createElement('div'); err.className = 'err';
+  const tbl = document.createElement('table'); tbl.className = 'stash-tbl';
+  const draw = msg => {
+    info.innerHTML = `<div>Backpack<b>${carried()} / ${S.pack}</b></div><div>Free slots<b>${space()}</b></div>`;
+    tbl.innerHTML = `<thead><tr><th>Candy</th><th class="num">Pack</th><th class="num">Box</th><th class="num">Amount</th><th></th></tr></thead><tbody>` +
+      CANDIES.map(c => `<tr><td>${c.icon} ${c.name}</td><td class="num own">${S.inv[c.id]}</td><td class="num own dim">${S.stash[c.id]}</td>
+        <td class="num"><input type="number" min="0" data-amt="${c.id}" aria-label="${c.name} amount"></td>
+        <td><div class="acts"><button class="btn sm cyan" data-in="${c.id}" ${S.inv[c.id] ? '' : 'disabled'}>Store</button>
+        <button class="btn sm" data-out="${c.id}" ${S.stash[c.id] ? '' : 'disabled'}>Grab</button></div></td></tr>`).join('') + '</tbody>';
+    err.textContent = msg || ''; render(); saveGame();
+  };
+  tbl.onclick = e => {
+    const id = e.target.dataset.in || e.target.dataset.out; if (!id) return;
+    const putIn = !!e.target.dataset.in;
+    const raw = tbl.querySelector(`[data-amt="${id}"]`).value;
+    const max = putIn ? S.inv[id] : Math.min(S.stash[id], space());
+    const v = raw === '' ? max : Math.floor(Number(raw));
+    if (!Number.isInteger(v) || v <= 0) { sfx('error'); return draw(putIn || space() > 0 ? 'Enter a positive whole number.' : 'Your backpack is full!'); }
+    if (v > max) { sfx('error'); return draw(putIn ? `You only have ${max} in your backpack.` : `You can grab ${max} (box amount / pack space).`); }
+    if (putIn) { S.inv[id] -= v; S.stash[id] += v; } else { S.stash[id] -= v; S.inv[id] += v; }
+    sfx('click'); draw('');
+  };
+  body.innerHTML = '<div style="margin-bottom:8px">Candy in your Stash Box stays safe and frees up backpack space. Leave the amount blank to move all of it!</div>';
+  body.append(info, tbl, err); draw('');
+  return modal({ title:'🧰 Stash Box', body, buttons:[{ label:'Done', cls:'pink' }] });
+}
+
+function openGear() {
+  const body = document.createElement('div');
+  const head = document.createElement('div'); head.className = 'svc-info';
+  const grid = document.createElement('div'); grid.className = 'shop';
+  const draw = () => {
+    const lvl = repLevel();
+    head.innerHTML = `<div>Allowance<b>${money(S.money)}</b></div><div>Rank<b>${REP_LEVELS[lvl][1]}</b></div><div>Stars<b>${S.stars} / 5 ⭐</b></div>`;
+    grid.innerHTML = GEAR.map(g => {
+      const locked = lvl < g.lvl, blocked = g.max(), price = g.price();
+      let label = 'Buy', dis = false;
+      if (locked) { label = `🔒 ${REP_LEVELS[g.lvl][1]}`; dis = true; }
+      else if (blocked) { label = blocked; dis = true; }
+      else if (S.money < price) { label = 'Need cash'; dis = true; }
+      return `<div class="item ${locked ? 'locked' : ''}">
+        <div class="ihead"><span class="ico">${g.icon}</span><div><b>${g.name}</b>${g.owned() ? ` <span class="dim" style="font-size:12px">· ${g.owned()}</span>` : ''}</div></div>
+        <p>${g.desc}</p>
+        <div class="ifoot"><span class="iprice">${money(price)}</span><button class="btn sm ${dis ? '' : 'cyan'}" data-gear="${g.id}" ${dis ? 'disabled' : ''}>${label}</button></div></div>`;
+    }).join('');
+    render(); saveGame();
+  };
+  grid.onclick = e => {
+    const g = GEAR.find(x => x.id === e.target.dataset.gear); if (!g) return;
+    const price = g.price();
+    if (S.money < price || g.max() || repLevel() < g.lvl) return;
+    S.money -= price; g.buy();
+    news(`Got ${g.name} for ${money(price)}!`, 'info');
+    toast(`${g.icon} ${g.name}`, 'info'); sfx('buy');
+    draw();
+  };
+  body.append(head, grid);
+  draw();
+  return modal({ title:'🛒 Cool Gear Shop', body, wide:true, buttons:[{ label:'Done', cls:'pink' }] });
+}
+
+/* =====================================================================
+   WHOLESOME ENCOUNTERS
+   ===================================================================== */
+function planEncounter(chill) {
+  if (chill) return Math.random() < 0.10 ? { type:'drop' } : null;
+  if (S.debt > 0 && (S.daysSincePay >= 10 || S.debt > 25000) && Math.random() < 0.32) return { type:'sibling' };
+  if (Math.random() < monitorOdds(S.loc)) return { type:'monitors' };
+  if (S.stars <= 2 && S.money >= 600 && Math.random() < 0.35) return { type:'nurse' };
+  if (Math.random() < 0.35) return { type: pick(['drop', 'find', 'deal', 'deal']) };
+  return null;
+}
+
+async function monitorEncounter() {
+  S.stats.chases++;
+  const r = rand(1, 10);
+  let monitors = (r <= 6 ? 1 : r <= 9 ? 2 : 3) + (S.buzz >= 60 ? 1 : 0);
+  let status = '', shake = false;
+  news(`Principal Strict and ${monitors} Hall Monitor(s) spotted your candy stand!`, 'bad');
+  sfx('whistle');
+  while (true) {
+    const ds = distractSkill(), ride = RIDES[S.gear.ride];
+    const dashOdds = Math.min(0.94, (ds ? 7 / 9 : 1 / 3) + ride.dash);
+    const dazzleOdds = Math.min(0.82, ds / 5);
+    const treatCost = Math.max(300, Math.floor(S.money * 0.12));
+    const canTreat = repLevel() >= TREAT_LEVEL && S.money >= treatCost;
+    const starBar = `<div class="meter"><div class="row"><span>Gold Stars</span><b>${S.stars} / 5 ⭐</b></div><div class="bar stars"><i style="width:${S.stars / 5 * 100}%"></i></div></div>`;
+    const buttons = [];
+    if (repLevel() >= TREAT_LEVEL) buttons.push({ label:`Share Treat (${money(treatCost)})`, cls:'amber', value:'treat', disabled:!canTreat, title:'Friendly distraction, cools Buzz −15' });
+    if (ds) buttons.push({ label:`Tell Joke / Trick (${Math.round(dazzleOdds * 100)}%)`, cls:'mint', value:'dazzle' });
+    buttons.push({ label:`Dash to Recess (${Math.round(dashOdds * 100)}%)`, cls:'pink', value:'dash' });
+
+    const choice = await modal({
+      title:'📣 Hall Monitor Patrol!', tone:'danger', shake, buttons, dismissible:false,
+      body:`<div class="big">${monitors} monitor${monitors > 1 ? 's' : ''} blocking the hall!</div>
+            <div>${status || 'Principal Strict blows a whistle: "No candy trading near the lockers!"'}</div>${starBar}
+            <div class="hint">${ds ? `Distract Skill ${ds}: ${Math.round(dazzleOdds * 100)}% chance to make a monitor laugh and walk away!` : 'Buy a Cool Yo-Yo or Magic Kit in the Gear shop to distract monitors!'}
+            ${S.gear.cap ? ' Your Sneaky Cap blocks half of all warning slips.' : ''}${ride.dash ? ` Your ${ride.label.toLowerCase()} helps you dash away!` : ''}</div>`,
+    });
+    shake = false;
+    if (choice === 'treat') {
+      S.money -= treatCost; addBuzz(-15);
+      news(`Shared snacks worth ${money(treatCost)} with the monitors. Buzz −15!`, 'info');
+      sfx('click'); render(); saveGame();
+      return modal({ title:'🍪 Friendly snack break!', body:`You shared treats worth <b>${money(treatCost)}</b> and everyone smiled! Monitor Buzz −15.`, tone:'info', dismissible:false });
+    }
+    if (choice === 'dash') {
+      if (Math.random() < dashOdds) return dashedAway();
+    } else if (Math.random() < dazzleOdds) {
+      monitors--; S.stats.dazzles++; addBuzz(4); sfx('hype');
+      if (monitors === 0) {
+        addRep(15); addBuzz(4);
+        news('You dazzled every Hall Monitor with your tricks!', 'good');
+        render(); saveGame();
+        return modal({ title:'🎩 Crowd amazed!', body:'Every monitor burst out laughing and forgot all about your backpack! Popularity +15.', tone:'good', dismissible:false });
+      }
+      status = '<span class="up">Haha! That monitor laughed and wandered off!</span>';
+      render(); saveGame();
+      continue;
+    }
+    sfx('error');
+    if (S.gear.cap && Math.random() < 0.5) { status = '<span class="up">Your Sneaky Cap hid your face—no warning slip!</span>'; continue; }
+    S.stars--; render(); shake = true;
+    document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+    if (S.stars <= 0) return gameOver('detention');
+    saveGame();
+    status = '<span class="down">Oh no! Principal Strict gave you a warning slip (−1 ⭐)!</span>';
+  }
+}
+
+async function dashedAway() {
+  addBuzz(3); addRep(2);
+  const held = CANDIES.filter(c => S.inv[c.id] > 0);
+  if (!held.length || S.gear.ride === 'bmx' || S.gear.ride === 'scooter') {
+    news('You dashed away to recess!', 'good'); render(); saveGame();
+    return modal({ title:'🏃 Escaped to recess!', body: (S.gear.ride === 'bmx' || S.gear.ride === 'scooter') ? `You zipped off on your ${RIDES[S.gear.ride].label.toLowerCase()} without dropping a single candy!` : 'You slipped right through the playground doors!', tone:'good', dismissible:false });
+  }
+  const c = pick(held), amt = Math.min(rand(1, 5), S.inv[c.id]);
+  S.inv[c.id] -= amt; if (S.inv[c.id] + S.stash[c.id] === 0) S.cost[c.id] = 0;
+  news(`Dashed away, but dropped ${amt} ${c.name} in the hallway.`, 'bad'); render(); saveGame();
+  return modal({ title:'🏃 Escaped… barely!', body:`You made it outside, but dropped <b>${amt}</b> ${c.name} while running!`, tone:'info', dismissible:false });
+}
+
+async function droppedCoins() {
+  if (S.money <= 0) return;
+  const lost = S.money - Math.floor(S.money * 0.85);
+  S.money -= lost; render(); saveGame();
+  news(`Tripped over your shoelace and lost ${money(lost)} in change.`, 'bad'); sfx('error');
+  await modal({ title:'👟 Untied shoelace!', body:`You tripped on the sidewalk and lost <b>${money(lost)}</b> in loose change.<br>Money in your Piggy Bank is completely safe!`, tone:'danger', shake:true, dismissible:false });
+}
+
+async function siblingCheck() {
+  if (S.debt <= 0) return;
+  const demand = Math.max(500, Math.floor(S.debt * 0.2));
+  const canPay = S.money >= demand;
+  sfx('error');
+  const choice = await modal({
+    title:'🚲 Big Sibling Reminder!', tone:'info', shake:true, dismissible:false,
+    body:`Your big sibling taps their foot: "Hey, you haven't paid toward your bike IOU! Pay <b>${money(demand)}</b> right now, or do extra chores (costs 1 ⭐)."`,
+    buttons: [
+      { label:'Do extra chores (−1 ⭐)', cls:'ghost', value:'chores' },
+      { label:`Pay ${money(demand)}`, cls:'amber', value:'pay', disabled:!canPay },
+    ],
+  });
+  if (choice === 'pay') {
+    S.money -= demand; S.debt = Math.max(0, S.debt - demand); S.daysSincePay = 0;
+    news(`Paid big sibling ${money(demand)} toward the IOU.`, 'info');
+    sfx('click');
+  } else {
+    S.stars = Math.max(0, S.stars - 1);
+    news('Did extra chores for your big sibling (−1 ⭐).', 'bad');
+    if (S.stars <= 0) return gameOver('detention');
+  }
+  render(); saveGame();
+}
+
+async function nursePepTalk() {
+  const cost = 600;
+  if (S.money < cost) return;
+  const ok = await modal({
+    title:'🩹 Friendly School Nurse', tone:'info', dismissible:false,
+    body:`The school nurse offers you a fresh Hall Pass sticker pack to restore all <b>5 / 5 ⭐</b> if you donate <b>${money(cost)}</b> to the PTA fund.`,
+    buttons: [
+      { label:'No thanks', cls:'ghost', value:false },
+      { label:`Donate (${money(cost)})`, cls:'cyan', value:true },
+    ],
+  });
+  if (ok) {
+    S.money -= cost; S.stars = 5;
+    news(`Donated ${money(cost)} to the PTA. All 5 Gold Stars restored!`, 'good');
+    sfx('win'); render(); saveGame();
+  }
+}
+
+async function foundCandy() {
+  const amt = rand(1, 6), c = pick(CANDIES);
+  if (space() < amt) return;
+  const held = S.inv[c.id] + S.stash[c.id];
+  S.cost[c.id] = Math.round(S.cost[c.id] * held / (held + amt));
+  S.inv[c.id] += amt; render(); saveGame();
+  news(`Found an unopened bag of ${amt} ${c.name} by the bleachers!`, 'good'); sfx('sell');
+  await modal({ title:'🍀 Lucky find!', body:`You spotted a sealed bag of <b>${amt}</b> ${c.name} on a bench!`, tone:'good', dismissible:false });
+}
+
+async function classmateTrade() {
+  const c = pick(CANDIES), price = Math.max(5, Math.floor(S.prices[c.id] * (rand(40, 60) / 100)));
+  const max = Math.min(rand(4, 20), Math.floor(S.money / price), space());
+  if (max <= 0) return;
+  const body = document.createElement('div');
+  body.innerHTML = `A friendly classmate is clearing out their locker! They'll trade <b>${c.icon} ${c.name}</b> at <b>${money(price)}</b> each (today's price is ${money(S.prices[c.id])}).`;
+  const total = document.createElement('div'); total.className = 'total';
+  const picker = amountPicker(max, v => total.innerHTML = `<span>Cost: <b>${money(v * price)}</b></span><span>Savings: <b class="up">${money(v * (S.prices[c.id] - price))}</b></span>`);
+  body.append(picker, total);
+  let amt = 0;
+  const ok = await modal({ title:'🤝 Classmate Trade', body, tone:'info', dismissible:false, buttons:[
+    { label:'No thanks', cls:'ghost', value:false },
+    { label:'Trade!', cls:'cyan', value:true, onClick:() => { amt = clamp(picker.value() || 0, 0, max); } },
+  ] });
+  if (!ok || !amt) return;
+  const held = S.inv[c.id] + S.stash[c.id];
+  S.cost[c.id] = Math.round((S.cost[c.id] * held + amt * price) / (held + amt));
+  S.money -= amt * price; S.inv[c.id] += amt; addBuzz(2);
+  S.boughtToday[c.id] = (S.boughtToday[c.id] || 0) + amt;
+  news(`Traded with a classmate for ${amt} ${c.name} (${money(amt * price)}).`, 'good'); sfx('buy');
+  render(); saveGame();
+}
+
+/* =====================================================================
+   DAY FLOW
+   ===================================================================== */
+async function travelAnim(dest) {
+  if (reducedMotion) return;
+  $('#travelIcon').textContent = RIDES[S.gear.ride].icon;
+  $('#travelDest').textContent = dest;
+  const bar = $('#travelBar'); bar.style.transition = 'none'; bar.style.width = '0';
+  $('#travel').classList.add('show'); sfx('travel');
+  await sleep(30); bar.style.transition = ''; bar.style.width = '100%';
+  await sleep(750);
+  $('#travel').classList.remove('show');
+}
+
+async function advanceDay(dest) {
+  if (busy || !S) return;
+  const cfg = diffCfg();
+  const chill = dest === S.loc;
+  busy = true; render();
+  if (!chill) await travelAnim(dest);
+  S.day++;
+
+  S.volImpact = {};
+  for (const c of CANDIES) {
+    const bought = S.dailyVol?.buy?.[c.id] || 0;
+    const sold = S.dailyVol?.sell?.[c.id] || 0;
+    if (bought >= 20) { S.volImpact[c.id] = 1.15; news(`Big buying made ${c.name} super popular (+15% today).`, 'info'); }
+    else if (sold >= 20) { S.volImpact[c.id] = 0.85; news(`Lots of ${c.name} around today (−15% price).`, 'info'); }
+  }
+  S.boughtToday = zero();
+  S.dailyVol = { buy:zero(), sell:zero() };
+  S.hypeUsedToday = false;
+  S.scoutWipeToday = false;
+  S.scoutTipToday = false;
+  S.manip = S.manip.filter(m => { m.days--; return m.days > 0; });
+
+  S.bank += Math.min(cfg.bankCap, Math.floor(S.bank * cfg.bankRate));
+  S.debt = Math.floor(S.debt * (1 + cfg.debtRate));
+  if (S.debt > 0) S.daysSincePay++;
+  addBuzz(chill ? -25 : -6);
+  S.loc = dest; S.first = false;
+  S.netHist.push(net());
+  news(chill ? `Chilled at ${dest} and finished homework. Buzz cooled!` : `Headed over to ${dest}.`, 'info');
+  if (S.day >= S.daysEnd) { busy = false; return gameOver('time'); }
+  S.headline = rollPrices();
+  S.pending = planEncounter(chill) || { type:'none' };
+  saveGame();
+  await runPending();
+}
+
+async function runPending() {
+  busy = true; render();
+  const type = S.pending?.type;
+  if (type === 'monitors') await monitorEncounter();
+  else if (type === 'drop') await droppedCoins();
+  else if (type === 'find') await foundCandy();
+  else if (type === 'deal') await classmateTrade();
+  else if (type === 'sibling') await siblingCheck();
+  else if (type === 'nurse') await nursePepTalk();
+  if (!S) return;
+  if (S.headline) {
+    news(S.headline, 'info');
+    await modal({ title:'📰 Schoolyard News!', body:`<div class="big" style="font-size:24px">${esc(S.headline)}</div>`, tone:'info', dismissible:false });
+    S.headline = null;
+  }
+  S.pending = null; busy = false;
+  render(); saveGame();
+}
+
+function netChartSvg(values) {
+  if (!values || values.length < 2) return '';
+  const lo = Math.min(...values, 0), hi = Math.max(...values, 1), span = hi - lo || 1;
+  const pts = values.map((v, i) => [10 + i / (values.length - 1) * 440, 82 - (v - lo) / span * 70]);
+  const zeroY = 82 - (0 - lo) / span * 70;
+  const up = values[values.length - 1] >= 0;
+  const color = up ? '#00c48c' : '#ff5a5f';
+  return `<div class="chart-wrap"><small>Net worth chart (${values.length} days)</small>
+    <svg viewBox="0 0 460 92" style="width:100%;height:92px;display:block">
+      <line x1="10" y1="${zeroY}" x2="450" y2="${zeroY}" stroke="#f2dcc8" stroke-dasharray="4 4"/>
+      <polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg></div>`;
+}
+
+async function gameOver(cause) {
+  busy = true;
+  const worth = net();
+  const cfg = diffCfg();
+  const score = worth < 0 ? 0 : Math.min(100, Math.floor(worth / 100000 * 100)); // $1,000.00 = 100 pts
+  const rank = cause === 'detention' ? 'Afternoon Detention 📝' : RANKS.find(([max]) => score <= max)[1];
+  if (cause !== 'detention') saveScore(worth, score, S.daysEnd, cfg.name);
+  clearSave();
+  sfx(cause === 'detention' || worth < 0 ? 'lose' : 'win');
+  const st = S.stats;
+  const body = `
+    <div class="rank">${rank}</div>
+    <p>${cause === 'detention' ? `Out of Gold Stars on day ${S.day + 1}! Time for afternoon study hall.` : `You finished your ${S.daysEnd}-day ${cfg.name} candy run!`}</p>
+    <div class="svc-info"><div>Net worth<b style="color:${worth >= 0 ? '#009e70' : '#e03e45'}">${money(worth)}</b></div>
+      <div>Score<b>${cause === 'detention' ? '—' : score + ' / 100'}</b></div><div>Rank<b>${REP_LEVELS[repLevel()][1]}</b></div></div>
+    <div class="endstats">
+      <div>Candy profit<b class="${st.profit >= 0 ? 'up' : 'down'}">${money(st.profit)}</b></div>
+      <div>Best sale<b>${money(st.best)}</b></div>
+      <div>Trades / Hypes<b>${st.deals} / ${st.hypes || 0}</b></div>
+      <div>Monitor patrols<b>${st.chases}</b></div>
+      <div>Monitors dazzled<b>${st.dazzles}</b></div>
+      <div>IOU left<b class="${S.debt ? 'down' : 'up'}">${money(S.debt)}</b></div>
+    </div>
+    ${netChartSvg(S.netHist)}
+    <div class="hint">Score = net worth ÷ $1,000.00, out of 100. Leftover candy in your backpack or box doesn't count.</div>`;
+  await modal({ title: cause === 'detention' ? '📝 DETENTION!' : '🏆 GREAT RUN!', body, tone: cause === 'detention' ? 'danger' : 'good', buttons:[{ label:'Back to title', cls:'pink' }], dismissible:false });
+  S = null; busy = false;
+  showTitle();
+}
+
+/* =====================================================================
+   TITLE / SCORES / BOOT
+   ===================================================================== */
+function loadScores() { try { return JSON.parse(localStorage.getItem(SCORE_KEY)) || []; } catch { return []; } }
+function saveScore(worth, score, days, diff) {
+  const list = loadScores();
+  list.push({ worth, score, days, diff: diff || 'Normal', when:new Date().toLocaleDateString() });
+  const byLen = {};
+  for (const s of list) {
+    const k = s.days || 15;
+    byLen[k] = byLen[k] || [];
+    byLen[k].push(s);
+  }
+  const trimmed = Object.values(byLen).flatMap(arr => arr.sort((a, b) => b.worth - a.worth).slice(0, 5));
+  try { localStorage.setItem(SCORE_KEY, JSON.stringify(trimmed)); } catch {}
+}
+function renderScores() {
+  const all = loadScores();
+  if (!all.length) { $('#scores').innerHTML = ''; return; }
+  const filtered = all.filter(s => s.days === scoreTab).sort((a, b) => b.worth - a.worth).slice(0, 5);
+  $('#scores').innerHTML = `
+    <div class="score-tabs">
+      <b>🏆 Top Trophy Board</b>
+      <div class="tab-group">${[15, 30, 45].map(d => `<button class="tab-btn" data-tab="${d}" aria-selected="${scoreTab === d}">${d}d</button>`).join('')}</div>
+    </div>
+    ${filtered.length ? `<ol>${filtered.map(s => `<li><span>${money(s.worth)}</span> · ${esc(s.diff || 'Normal')} · ${s.when}</li>`).join('')}</ol>` : '<div class="dim">No runs finished at this length yet!</div>'}`;
+}
+function showTitle() {
+  $('#game').classList.add('hidden'); $('#start').classList.remove('hidden');
+  renderScores();
+  const save = loadSave(), btn = $('#continueBtn');
+  btn.classList.toggle('hidden', !save);
+  if (save) btn.innerHTML = `<span>▶ Continue</span><small>Day ${Math.min(save.day + 1, save.daysEnd)} of ${save.daysEnd} · ${esc(save.loc)} · ${money(save.money + save.bank - save.debt)}</small>`;
+  $('#startBtn').textContent = save ? 'New game (replaces saved game)' : 'Start trading candy!';
+}
+function enterGame() {
+  $('#start').classList.add('hidden'); $('#game').classList.remove('hidden');
+  $('#news').innerHTML = '';
+  S.log.forEach(appendNews);
+  ['#sWallet', '#sBank', '#sDebt', '#sNet'].forEach(id => delete $(id)._v);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function pills(id) {
+  const el = $(id);
+  el.onclick = e => { const b = e.target.closest('.pill'); if (!b) return; el.querySelectorAll('.pill').forEach(p => p.setAttribute('aria-pressed', p === b)); sfx('click'); };
+  return () => Number(el.querySelector('[aria-pressed="true"]').dataset.v);
+}
+const getDebt = pills('#diffPills'), getDays = pills('#dayPills');
+
+$('#scores').onclick = e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  scoreTab = Number(b.dataset.tab); sfx('click'); renderScores();
+};
+$('#startBtn').onclick = () => {
+  newGame(getDebt(), getDays());
+  rollPrices();
+  enterGame();
+  news(`Day 1! You owe your big sibling ${money(S.debt)} for that bike. Let's trade candy!`, 'info');
+  saveGame(); sfx('win');
+};
+$('#continueBtn').onclick = () => {
+  S = loadSave(); if (!S) return showTitle();
+  enterGame();
+  if (S.pending) runPending();
+};
+$('#quitBtn').onclick = () => { if (busy) return; saveGame(); S = null; showTitle(); };
+$('#muteBtn').onclick = () => { muted = !muted; localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); render(); sfx('click'); };
+$('#finishRunBtn').onclick = () => S && !busy && gameOver('time');
+$('#marketBody').onclick = e => {
+  if (busy) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.buy) trade(b.dataset.buy, true); else if (b.dataset.sell) trade(b.dataset.sell, false);
+};
+$('#city').onclick = e => { const b = e.target.closest('[data-go]'); if (b && S && b.dataset.go !== S.loc) advanceDay(b.dataset.go); };
+$('#chillBtn').onclick = () => S && advanceDay(S.loc);
+$('#btnGear').onclick = () => !busy && openGear();
+$('#btnHype').onclick = () => !busy && openHype();
+$('#btnIOU').onclick = () => !busy && openIOU();
+$('#btnBank').onclick = () => !busy && openBank();
+$('#btnStash').onclick = () => !busy && openStash();
+
+document.addEventListener('keydown', e => {
+  const modalOpen = $('#overlay').classList.contains('show');
+  if (modalOpen) {
+    if (e.key === 'Escape' && activeModalDismiss) { e.preventDefault(); sfx('click'); activeModalDismiss(); return; }
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.target.closest('.svc-row, .stash-tbl')) $('#mButtons button:last-child')?.click();
+    return;
+  }
+  if (!S || busy || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const i = Number(e.key) - 1;
+  if (i >= 0 && i < LOCS.length && LOCS[i].name !== S.loc) advanceDay(LOCS[i].name);
+  else if (e.key === 'l' || e.key === 'L') advanceDay(S.loc);
+  else if (e.key === 'g' || e.key === 'G') openGear();
+  else if (e.key === 'o' || e.key === 'O') openHype();
+  else if (e.key === 'm' || e.key === 'M') $('#muteBtn').click();
+});
+showTitle();
+</script>
+</body>
+</html>
